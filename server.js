@@ -15,8 +15,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json()); 
 app.use(express.static(path.join(__dirname, 'public')));
 
-const usersPath = path.join(__dirname, 'users.json');
-const scoresPath = path.join(__dirname, 'scores.json');
+// Vercel ngasih folder /tmp buat nyimpen data sementara
+const isVercel = process.env.VERCEL === '1';
+const usersPath = isVercel ? '/tmp/users.json' : path.join(__dirname, 'users.json');
+const scoresPath = isVercel ? '/tmp/scores.json' : path.join(__dirname, 'scores.json');
+
 let visitors = []; 
 let totalVisits = 0;
 let activeGames = {}; 
@@ -27,21 +30,33 @@ function sanitizeString(str) {
 }
 
 function loadUsers() {
-    try { return JSON.parse(fs.readFileSync(usersPath, 'utf8')); } catch (e) { return []; }
+    try { 
+        if (fs.existsSync(usersPath)) {
+            return JSON.parse(fs.readFileSync(usersPath, 'utf8')); 
+        }
+        return []; 
+    } catch (e) { return []; }
 }
+
 function saveUsers(users) { fs.writeFileSync(usersPath, JSON.stringify(users, null, 2)); }
 
 function loadScores() {
-    try { return JSON.parse(fs.readFileSync(scoresPath, 'utf8')); } catch (e) { return {}; }
+    try { 
+        if (fs.existsSync(scoresPath)) {
+            return JSON.parse(fs.readFileSync(scoresPath, 'utf8')); 
+        }
+        return {}; 
+    } catch (e) { return {}; }
 }
+
 function saveScores(scores) { fs.writeFileSync(scoresPath, JSON.stringify(scores, null, 2)); }
 
-if (!fs.existsSync(usersPath) || loadUsers().length === 0) {
+if (loadUsers().length === 0) {
     const salt = bcrypt.genSaltSync(10);
     const hash = bcrypt.hashSync('16', salt);
     saveUsers([{ username: 'ongky', email: 'ongky@mail.com', role: 'Admin', password: hash, name: 'Ongky ST', adminUntil: null }]);
 }
-if (!fs.existsSync(scoresPath)) saveScores({});
+if (loadScores().length === 0) saveScores({});
 
 // --- API USER ---
 app.get('/api/users', (req, res) => { res.json(loadUsers()); });
@@ -89,18 +104,6 @@ app.put('/api/users/:username/role', (req, res) => {
         if (newRole === 'Admin' && durationMinutes > 0) {
             const expireTime = Date.now() + (durationMinutes * 60 * 1000);
             users[index].adminUntil = expireTime;
-            
-            setTimeout(() => {
-                let currentUsers = loadUsers();
-                let uIdx = currentUsers.findIndex(u => u.username === req.params.username);
-                if (uIdx !== -1 && currentUsers[uIdx].role === 'Admin') {
-                    currentUsers[uIdx].role = 'User';
-                    currentUsers[uIdx].adminUntil = null;
-                    saveUsers(currentUsers);
-                    console.log(`[AUTO] Admin sementara ${req.params.username} telah habis.`);
-                }
-            }, durationMinutes * 60 * 1000);
-            
         } else {
             users[index].adminUntil = null;
         }
