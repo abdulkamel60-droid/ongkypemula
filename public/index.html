@@ -219,6 +219,22 @@
             cursor: pointer;
         }
 
+        /* --- STYLE MUSIK YOUTUBE --- */
+        .music-container {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 20px; text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .video-wrapper {
+            width: 100%; max-width: 600px;
+            aspect-ratio: 16 / 9;
+            border-radius: 15px; overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .video-wrapper iframe {
+            width: 100%; height: 100%; border: none;
+        }
+
         /* --- STYLE MODAL ALERT CUSTOM --- */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
@@ -340,6 +356,7 @@
                     <li class="active" onclick="switchPage('dashboardPage', this)">Dashboard</li>
                     <li id="menuDataUser" onclick="switchPage('userPage', this)" style="display:none;">Data User</li>
                     <li onclick="switchPage('gamePage', this)">Main Game</li>
+                    <li onclick="switchPage('musicPage', this)">Musik</li>
                     <li onclick="switchPage('chatPage', this)">Ruang Obrolan</li>
                     <li onclick="switchPage('leaderboardPage', this)">Leaderboard</li>
                     <li onclick="switchPage('settingsPage', this)">Pengaturan</li>
@@ -445,6 +462,20 @@
                             <div class="game-cell" onclick="playGame(8)"></div>
                         </div>
                         <button class="btn-reset" onclick="resetGame()">Main Lagi</button>
+                    </div>
+                </div>
+
+                <!-- HALAMAN MUSIK -->
+                <div id="musicPage" class="page-content">
+                    <div class="header-content">
+                        <h1>Musik Santai</h1>
+                    </div>
+                    <div class="music-container">
+                        <p style="margin-bottom: 20px; color: #a0b8a8;">Dengerin musik buat nemenin ngoding atau main game.</p>
+                        <div class="video-wrapper">
+                            <!-- Ganti URL di bawah ini dengan ID video YouTube kesukaanmu -->
+                            <iframe src="https://www.youtube.com/embed/5qap5aO4i9A?autoplay=0&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
                     </div>
                 </div>
 
@@ -629,7 +660,6 @@
                         document.getElementById('menuDataUser').style.display = 'none';
                     }
                 } else {
-                    // FIX: Pakai custom alert
                     showAlert("User Tidak Terdaftar", data.error);
                 }
             } catch(e) { showAlert("Error", "Gagal konek ke server."); }
