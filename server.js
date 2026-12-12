@@ -77,6 +77,7 @@ app.post('/api/register', (req, res) => {
     res.json({ success: true });
 });
 
+// --- API UBAH ROLE (ADMIN SEMENTARA) ---
 app.put('/api/users/:username/role', (req, res) => {
     const { newRole, durationMinutes } = req.body;
     let users = loadUsers();
@@ -135,6 +136,7 @@ app.delete('/api/users/:index', (req, res) => {
     } else { res.status(404).json({ error: "User tidak ditemukan" }); }
 });
 
+// --- API SCORES ---
 app.get('/api/scores', (req, res) => { res.json(loadScores()); });
 
 app.post('/api/scores/win', (req, res) => {
@@ -157,6 +159,7 @@ app.put('/api/scores/:username', (req, res) => {
     } else { res.status(404).json({ error: "Skor user tidak ditemukan" }); }
 });
 
+// --- API VISITOR ---
 app.post('/api/visit', (req, res) => {
     let ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
     if (ip.startsWith('::ffff:')) ip = ip.substring(7);
