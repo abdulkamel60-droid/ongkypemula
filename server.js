@@ -1,208 +1,214 @@
+const { kv } = require('@vercel/kv');
 const express = require('express');
 const http = require('http');
-const { Server } = require("socket.io");
+const { Server } = require('socket.io');
 const path = require('path');
-const fs = require('fs');
 const bcrypt = require('bcryptjs');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json()); 
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// PAKSA PAKE /tmp BIAR VERCEL GAK CRASH
-const usersPath = '/tmp/users.json';
-const scoresPath = '/tmp/scores.json';
-
-let visitors = []; 
+let visitors = [];
 let totalVisits = 0;
-let activeGames = {}; 
-let chatHistory = []; 
+let chatHistory = [];
 
 function sanitizeString(str) {
+    if (!str) return "";
     return str.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function loadUsers() {
-    try { 
-        if (fs.existsSync(usersPath)) return JSON.parse(fs.readFileSync(usersPath, 'utf8')); 
-        return []; 
-    } catch (e) { return []; }
+// ==========================================
+// DATABASE FUNCTIONS (VERCEL KV)
+// ==========================================
+
+async function loadUsers() {
+    try {
+        const keys = await kv.keys('user:*');
+        if (!keys || keys.length === 0) return [];
+        const users = await Promise.all(keys.map(k => kv.get(k)));
+        return users;
+    } catch (e) {
+        console.error("KV Error loadUsers:", e);
+        return [];
+    }
 }
-function saveUsers(users) { fs.writeFileSync(usersPath, JSON.stringify(users, null, 2)); }
 
-function loadScores() {
-    try { 
-        if (fs.existsSync(scoresPath)) return JSON.parse(fs.readFileSync(scoresPath, 'utf8')); 
-        return {}; 
-    } catch (e) { return {}; }
+async function saveUser(user) {
+    try {
+        await kv.set(`user:${user.username}`, user);
+    } catch (e) {
+        console.error("KV Error saveUser:", e);
+    }
 }
-function saveScores(scores) { fs.writeFileSync(scoresPath, JSON.stringify(scores, null, 2)); }
 
-if (loadUsers().length === 0) {
-    const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync('16', salt);
-    saveUsers([{ username: 'ongky', email: 'ongky@mail.com', role: 'Admin', password: hash, name: 'Ongky ST', adminUntil: null, avatar: 'default' }]);
+async function deleteUser(username) {
+    try {
+        await kv.del(`user:${username}`);
+    } catch (e) {
+        console.error("KV Error deleteUser:", e);
+    }
 }
-if (loadScores().length === 0) saveScores({});
 
-// --- API USER ---
-app.get('/api/users', (req, res) => { res.json(loadUsers()); });
+async function loadScores() {
+    try {
+        const keys = await kv.keys('score:*');
+        if (!keys || keys.length === 0) return {};
+        const scores = await Promise.all(keys.map(k => kv.get(k)));
+        let scoreObj = {};
+        keys.forEach((k, i) => {
+            scoreObj[k.replace('score:', '')] = scores[i];
+        });
+        return scoreObj;
+    } catch (e) {
+        return {};
+    }
+}
 
-app.post('/api/login', (req, res) => {
-    const { username, password } = req.body;
-    const users = loadUsers();
-    const user = users.find(u => u.username === username);
-    
-    if (user && bcrypt.compareSync(password, user.password)) {
-        res.json({ success: true, user: { username: user.username, name: user.name || user.username, email: user.email, role: user.role, adminUntil: user.adminUntil, avatar: user.avatar || 'default' } });
-    } else {
-        res.status(401).json({ error: "Username atau password salah!" });
+async function saveScore(username, score) {
+    try {
+        await kv.set(`score:${username}`, score);
+    } catch (e) {
+        console.error("KV Error saveScore:", e);
+    }
+}
+
+// ==========================================
+// INIT DEFAULT ADMIN (JALAN SAAT START)
+// ==========================================
+(async () => {
+    const currentUsers = await loadUsers();
+    if (currentUsers.length === 0) {
+        const salt = bcrypt.genSaltSync(10);
+        const hash = bcrypt.hashSync('ongky123', salt);
+        const defaultAdmin = { 
+            username: 'ongky', 
+            email: 'ongky@mail.com', 
+            role: 'Admin', 
+            password: hash, 
+            name: 'Ongky' 
+        };
+        await saveUser(defaultAdmin);
+        console.log("Admin default berhasil dibuat di Database!");
+    }
+})();
+
+// ==========================================
+// API ROUTES
+// ==========================================
+
+// 1. VISITORS
+app.get('/api/visitors', (req, res) => {
+    res.json({ visitors, totalVisits });
+});
+
+// 2. USERS
+app.get('/api/users', async (req, res) => {
+    const users = await loadUsers();
+    res.json(users.map(u => ({ username: u.username, role: u.role, name: u.name, email: u.email })));
+});
+
+app.get('/api/users/:username', async (req, res) => {
+    const users = await loadUsers();
+    const user = users.find(u => u.username === req.params.username);
+    if (user) res.json(user);
+    else res.status(404).json({ error: "User tidak ditemukan" });
+});
+
+app.post('/api/register', async (req, res) => {
+    try {
+        const { username, email, password, name } = req.body;
+        const users = await loadUsers();
+        if (users.find(u => u.username === username)) {
+            return res.status(400).json({ error: "Username sudah dipakai" });
+        }
+        const salt = bcrypt.genSaltSync(10);
+        const hash = bcrypt.hashSync(password, salt);
+        const newUser = { 
+            username: sanitizeString(username), 
+            email: sanitizeString(email), 
+            role: 'User', 
+            password: hash, 
+            name: sanitizeString(name) || username 
+        };
+        await saveUser(newUser);
+        res.json({ message: "Registrasi berhasil", user: newUser });
+    } catch (e) {
+        res.status(500).json({ error: "Gagal register" });
     }
 });
 
-app.post('/api/register', (req, res) => {
-    const { username, email, password } = req.body;
-    if (!username || !email || !password) return res.status(400).json({ error: "Data tidak lengkap" });
-    let users = loadUsers();
-    if (users.find(u => u.username === username)) return res.status(400).json({ error: "Username sudah dipakai!" });
-    
-    const salt = bcrypt.genSaltSync(10);
-    const hash = bcrypt.hashSync(password, salt);
-    
-    users.push({ username: sanitizeString(username), email: sanitizeString(email), password: hash, role: 'User', name: sanitizeString(username), adminUntil: null, avatar: 'default' });
-    saveUsers(users);
-    
-    let scores = loadScores();
-    scores[username] = 0;
-    saveScores(scores);
-    
-    res.json({ success: true });
-});
-
-app.put('/api/users/:username/role', (req, res) => {
-    const { newRole, durationMinutes } = req.body;
-    let users = loadUsers();
-    const index = users.findIndex(u => u.username === req.params.username);
-    
-    if (index !== -1) {
-        users[index].role = newRole;
-        if (newRole === 'Admin' && durationMinutes > 0) {
-            users[index].adminUntil = Date.now() + (durationMinutes * 60 * 1000);
-        } else {
-            users[index].adminUntil = null;
-        }
-        saveUsers(users);
-        res.json({ success: true });
-    } else { res.status(404).json({ error: "User tidak ditemukan" }); }
-});
-
-app.put('/api/users/:username', (req, res) => {
-    const { name, email, newPassword, avatar } = req.body;
-    let users = loadUsers();
-    const index = users.findIndex(u => u.username === req.params.username);
-    if (index !== -1) {
-        if (name) users[index].name = sanitizeString(name);
-        if (email) users[index].email = sanitizeString(email);
-        if (avatar) users[index].avatar = avatar;
-        if (newPassword && newPassword.trim() !== "") {
+app.put('/api/users/:username', async (req, res) => {
+    try {
+        const { name, email, newPassword, role } = req.body;
+        const users = await loadUsers();
+        const userIndex = users.findIndex(u => u.username === req.params.username);
+        
+        if (userIndex === -1) return res.status(404).json({ error: "User tidak ditemukan" });
+        
+        let updatedUser = { ...users[userIndex] };
+        if (name) updatedUser.name = sanitizeString(name);
+        if (email) updatedUser.email = sanitizeString(email);
+        if (role) updatedUser.role = sanitizeString(role);
+        if (newPassword) {
             const salt = bcrypt.genSaltSync(10);
-            users[index].password = bcrypt.hashSync(newPassword, salt);
+            updatedUser.password = bcrypt.hashSync(newPassword, salt);
         }
-        saveUsers(users);
-        res.json({ success: true });
-    } else { res.status(404).json({ error: "User tidak ditemukan" }); }
-});
-
-app.delete('/api/users/:index', (req, res) => {
-    const index = parseInt(req.params.index);
-    let users = loadUsers();
-    if (index >= 0 && index < users.length) {
-        users.splice(index, 1);
-        saveUsers(users);
-        res.json({ success: true });
-    } else { res.status(404).json({ error: "User tidak ditemukan" }); }
-});
-
-// --- API SCORES ---
-app.get('/api/scores', (req, res) => { res.json(loadScores()); });
-
-app.post('/api/scores/win', (req, res) => {
-    const { username } = req.body;
-    let scores = loadScores();
-    if (scores[username] !== undefined) { scores[username] += 1; } 
-    else { scores[username] = 1; }
-    saveScores(scores);
-    res.json({ success: true, newScore: scores[username] });
-});
-
-app.put('/api/scores/:username', (req, res) => {
-    const { amount } = req.body;
-    let scores = loadScores();
-    if (scores[req.params.username] !== undefined) {
-        scores[req.params.username] += amount;
-        if(scores[req.params.username] < 0) scores[req.params.username] = 0;
-        saveScores(scores);
-        res.json({ success: true, newScore: scores[req.params.username] });
-    } else { res.status(404).json({ error: "Skor user tidak ditemukan" }); }
-});
-
-// --- API VISITOR ---
-app.post('/api/visit', (req, res) => {
-    let ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    if (ip.startsWith('::ffff:')) ip = ip.substring(7);
-    if (ip.length > 15) ip = ip.substring(0, 12) + '...';
-    const isExist = visitors.find(v => v.ip === ip);
-    if (!isExist) {
-        totalVisits++;
-        visitors.unshift({ ip: ip, time: new Date().toLocaleTimeString('id-ID') });
-        if (visitors.length > 10) visitors.pop();
+        
+        await saveUser(updatedUser);
+        res.json({ message: "User berhasil diupdate", user: updatedUser });
+    } catch (e) {
+        res.status(500).json({ error: "Gagal update user" });
     }
-    res.json({ total: totalVisits, visitors: visitors });
 });
 
-// --- SOCKET.IO GAME & CHAT ---
+// 3. LEADERBOARD
+app.get('/api/leaderboard', async (req, res) => {
+    const scores = await loadScores();
+    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    res.json(sorted);
+});
+
+// 4. CHAT HISTORY
+app.get('/api/chat', (req, res) => {
+    res.json(chatHistory);
+});
+
+// ==========================================
+// SOCKET.IO (CHAT & GAME REALTIME)
+// ==========================================
 io.on('connection', (socket) => {
-    socket.emit('chatHistory', chatHistory);
+    totalVisits++;
+    visitors.unshift({ ip: socket.handshake.address, time: new Date().toLocaleTimeString() });
+    if (visitors.length > 10) visitors.pop();
+    io.emit('visitorUpdate', { visitors, totalVisits });
 
-    socket.on('sendMessage', (data) => {
-        const cleanMessage = sanitizeString(data.message);
-        chatHistory.push({ username: data.username, message: cleanMessage });
-        if(chatHistory.length > 50) chatHistory.shift(); 
-        io.emit('newMessage', { username: data.username, message: cleanMessage });
+    socket.on('chatMessage', (msg) => {
+        const safeMsg = {
+            user: sanitizeString(msg.user),
+            text: sanitizeString(msg.text),
+            time: new Date().toLocaleTimeString()
+        };
+        chatHistory.push(safeMsg);
+        if (chatHistory.length > 50) chatHistory.shift();
+        io.emit('chatMessage', safeMsg);
     });
 
-    socket.on('createRoom', () => {
-        const roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
-        activeGames[roomCode] = { board: ['', '', '', '', '', '', '', '', ''], playerX: socket.id, playerO: null, turn: 'X', status: 'waiting' };
-        socket.join(roomCode);
-        socket.emit('roomCreated', roomCode);
-    });
-    socket.on('joinRoom', (roomCode) => {
-        const game = activeGames[roomCode];
-        if (!game) return socket.emit('errorMsg', 'Room tidak ditemukan');
-        if (game.playerO) return socket.emit('errorMsg', 'Room sudah penuh');
-        game.playerO = socket.id; game.status = 'playing';
-        socket.join(roomCode);
-        io.to(roomCode).emit('gameStarted', game);
-    });
-    socket.on('makeMove', ({ roomCode, index }) => {
-        const game = activeGames[roomCode];
-        if (!game) return;
-        const player = socket.id === game.playerX ? 'X' : (socket.id === game.playerO ? 'O' : null);
-        if (game.status === 'playing' && game.turn === player && game.board[index] === '') {
-            game.board[index] = player;
-            game.turn = player === 'X' ? 'O' : 'X';
-            io.to(roomCode).emit('boardUpdated', game);
-        }
+    socket.on('gameWin', async (username) => {
+        if (!username) return;
+        let scores = await loadScores();
+        let currentScore = scores[username] || 0;
+        await saveScore(username, currentScore + 1);
+        io.emit('leaderboardUpdate', Object.entries(await loadScores()).sort((a, b) => b[1] - a[1]).slice(0, 10));
     });
 });
 
-app.use((req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
-
-server.listen(PORT, () => { console.log(`Server jalan di http://localhost:${PORT}`); });
+// START SERVER
+server.listen(PORT, () => {
+    console.log(`Server berjalan di port ${PORT}`);
+});
