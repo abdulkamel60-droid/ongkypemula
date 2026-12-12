@@ -257,6 +257,7 @@
         .admin-actions select { 
             background: #112d1b; color: #4ade80; border: 1px solid #4ade80; 
             border-radius: 5px; padding: 3px; font-size: 12px; outline: none; 
+            margin-bottom: 3px;
         }
         .admin-actions a { font-weight: 600; font-size: 13px; }
 
@@ -714,7 +715,10 @@
 
         async function jadikanAdmin(username) {
             if(!currentUser || currentUser.username !== 'ongky') return showAlert("Akses Ditolak", "Hanya Admin Utama yang bisa memberi akses!");
-            const durasi = document.getElementById(`durasi_${username}`).value;
+            const durasiElement = document.getElementById(`durasi_${username}`);
+            if (!durasiElement) return showAlert("Error", "Pilih durasi dulu!");
+            
+            const durasi = durasiElement.value;
             await fetch(`/api/users/${username}/role`, {
                 method: 'PUT', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ newRole: 'Admin', durationMinutes: parseInt(durasi) })
