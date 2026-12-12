@@ -1,0 +1,18 @@
+[
+  {
+    "username": "ongky",
+    "email": "ongky@mail.com",
+    "role": "Admin",
+    "password": "$2b$10$ImW/NYCqiAViOwDmNOAcV.n6LMGO61uwBbDmogyjEB.pEs1RQ.qz2",
+    "name": "Ongky ST",
+    "adminUntil": null
+  },
+  {
+    "username": "Anjay",
+    "email": "ar03@gmail.com",
+    "password": "$2b$10$p1Kcg4SjtNGjRNUz3hSQs.WblKnpzW1h3zjAaua48Vq0GLA2PBsuO",
+    "role": "User",
+    "name": "Anjay",
+    "adminUntil": null
+  }
+]
