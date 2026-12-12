@@ -15,7 +15,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json()); 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Vercel ngasih folder /tmp buat nyimpen data sementara
 const isVercel = process.env.VERCEL === '1';
 const usersPath = isVercel ? '/tmp/users.json' : path.join(__dirname, 'users.json');
 const scoresPath = isVercel ? '/tmp/scores.json' : path.join(__dirname, 'scores.json');
@@ -31,30 +30,24 @@ function sanitizeString(str) {
 
 function loadUsers() {
     try { 
-        if (fs.existsSync(usersPath)) {
-            return JSON.parse(fs.readFileSync(usersPath, 'utf8')); 
-        }
+        if (fs.existsSync(usersPath)) return JSON.parse(fs.readFileSync(usersPath, 'utf8')); 
         return []; 
     } catch (e) { return []; }
 }
-
 function saveUsers(users) { fs.writeFileSync(usersPath, JSON.stringify(users, null, 2)); }
 
 function loadScores() {
     try { 
-        if (fs.existsSync(scoresPath)) {
-            return JSON.parse(fs.readFileSync(scoresPath, 'utf8')); 
-        }
+        if (fs.existsSync(scoresPath)) return JSON.parse(fs.readFileSync(scoresPath, 'utf8')); 
         return {}; 
     } catch (e) { return {}; }
 }
-
 function saveScores(scores) { fs.writeFileSync(scoresPath, JSON.stringify(scores, null, 2)); }
 
 if (loadUsers().length === 0) {
     const salt = bcrypt.genSaltSync(10);
     const hash = bcrypt.hashSync('16', salt);
-    saveUsers([{ username: 'ongky', email: 'ongky@mail.com', role: 'Admin', password: hash, name: 'Ongky ST', adminUntil: null }]);
+    saveUsers([{ username: 'ongky', email: 'ongky@mail.com', role: 'Admin', password: hash, name: 'Ongky ST', adminUntil: null, avatar: 'default' }]);
 }
 if (loadScores().length === 0) saveScores({});
 
@@ -67,7 +60,7 @@ app.post('/api/login', (req, res) => {
     const user = users.find(u => u.username === username);
     
     if (user && bcrypt.compareSync(password, user.password)) {
-        res.json({ success: true, user: { username: user.username, name: user.name || user.username, email: user.email, role: user.role, adminUntil: user.adminUntil } });
+        res.json({ success: true, user: { username: user.username, name: user.name || user.username, email: user.email, role: user.role, adminUntil: user.adminUntil, avatar: user.avatar || 'default' } });
     } else {
         res.status(401).json({ error: "Username atau password salah!" });
     }
@@ -82,7 +75,7 @@ app.post('/api/register', (req, res) => {
     const salt = bcrypt.genSaltSync(10);
     const hash = bcrypt.hashSync(password, salt);
     
-    users.push({ username: sanitizeString(username), email: sanitizeString(email), password: hash, role: 'User', name: sanitizeString(username), adminUntil: null });
+    users.push({ username: sanitizeString(username), email: sanitizeString(email), password: hash, role: 'User', name: sanitizeString(username), adminUntil: null, avatar: 'default' });
     saveUsers(users);
     
     let scores = loadScores();
@@ -114,12 +107,13 @@ app.put('/api/users/:username/role', (req, res) => {
 });
 
 app.put('/api/users/:username', (req, res) => {
-    const { name, email, newPassword } = req.body;
+    const { name, email, newPassword, avatar } = req.body;
     let users = loadUsers();
     const index = users.findIndex(u => u.username === req.params.username);
     if (index !== -1) {
         if (name) users[index].name = sanitizeString(name);
         if (email) users[index].email = sanitizeString(email);
+        if (avatar) users[index].avatar = avatar;
         if (newPassword && newPassword.trim() !== "") {
             const salt = bcrypt.genSaltSync(10);
             users[index].password = bcrypt.hashSync(newPassword, salt);
