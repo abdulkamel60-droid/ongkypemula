@@ -219,7 +219,7 @@
             cursor: pointer;
         }
 
-        /* --- STYLE MUSIK & AUDIO --- */
+        /* --- STYLE MUSIK --- */
         .music-container {
             background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 15px; padding: 20px; text-align: center;
@@ -232,10 +232,7 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
         .radio-wrapper h3 { margin-bottom: 20px; color: #4ade80; }
-        .radio-wrapper audio {
-            width: 100%; outline: none;
-            margin-top: 10px;
-        }
+        .radio-wrapper audio { width: 100%; outline: none; margin-top: 10px; }
         .radio-wrapper p { font-size: 13px; color: #a0b8a8; margin-top: 15px; }
 
         /* --- STYLE MODAL ALERT CUSTOM --- */
@@ -250,19 +247,18 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.8); }
-            to { opacity: 1; transform: scale(1); }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .modal-icon { font-size: 50px; color: #fbbf24; font-weight: bold; line-height: 1; margin-bottom: 15px; }
+        .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; color: #333; }
+        .modal-desc { font-size: 14px; color: #666; margin-bottom: 25px; }
+
+        /* --- TAMBAHAN STYLE BUAT TOMBOL ADMIN --- */
+        .admin-actions { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+        .admin-actions select { 
+            background: #112d1b; color: #4ade80; border: 1px solid #4ade80; 
+            border-radius: 5px; padding: 3px; font-size: 12px; outline: none; 
         }
-        .modal-icon {
-            font-size: 50px; color: #fbbf24; font-weight: bold; line-height: 1; margin-bottom: 15px;
-        }
-        .modal-title {
-            font-size: 20px; font-weight: 700; margin-bottom: 10px; color: #333;
-        }
-        .modal-desc {
-            font-size: 14px; color: #666; margin-bottom: 25px;
-        }
+        .admin-actions a { font-weight: 600; font-size: 13px; }
 
         @media (max-width: 768px) {
             .dash-layout { flex-direction: column; }
@@ -273,11 +269,7 @@
             .btn-logout { width: 100%; margin-top: 0; padding: 10px; }
             .main-content { padding: 20px 15px; }
             .header-content h1 { font-size: 20px; }
-            
-            .game-grid {
-                grid-template-columns: repeat(3, 70px);
-                grid-template-rows: repeat(3, 70px);
-            }
+            .game-grid { grid-template-columns: repeat(3, 70px); grid-template-rows: repeat(3, 70px); }
             .game-cell { font-size: 32px; }
         }
     </style>
@@ -285,7 +277,6 @@
 </head>
 <body>
 
-    <!-- ================= MODAL ALERT CUSTOM ================= -->
     <div class="modal-overlay" id="customAlert">
         <div class="modal-content">
             <div class="modal-icon">!</div>
@@ -295,7 +286,6 @@
         </div>
     </div>
 
-    <!-- ================= HALAMAN LOGIN & DAFTAR ================= -->
     <div class="login-wrapper" id="loginBox">
         <div class="avatar-container">
             <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -313,7 +303,6 @@
         <div class="login-card">
             <h1 id="formTitle">Ongkypemula</h1>
             <div class="subtext" id="formSub">Masuk ke akun kamu</div>
-            
             <form id="loginForm">
                 <div class="input-group">
                     <label>Username</label>
@@ -327,7 +316,6 @@
                 <button type="submit" class="btn-login">LOGIN SEKARANG</button>
                 <div class="switch-text">Belum punya akun? <span onclick="toggleForm()">Daftar di sini</span></div>
             </form>
-
             <form id="registerForm" style="display: none;">
                 <div class="input-group">
                     <label>Username Baru</label>
@@ -348,10 +336,8 @@
         </div>
     </div>
 
-    <!-- ================= HALAMAN DASHBOARD ================= -->
     <div id="dashboardBox">
         <div class="dash-layout">
-            
             <div class="sidebar">
                 <img src="foto.png" alt="Profile" class="profile-img">
                 <h2 id="sidebarName">User</h2>
@@ -368,67 +354,38 @@
             </div>
 
             <div class="main-content">
-                
                 <div id="dashboardPage" class="page-content active">
-                    <div class="header-content">
-                        <h1>Selamat Datang, <span id="welcomeName">User!</span></h1>
-                    </div>
-                    
+                    <div class="header-content"><h1>Selamat Datang, <span id="welcomeName">User!</span></h1></div>
                     <div class="cards-grid">
-                        <div class="card">
-                            <h3>Total Pengunjung</h3>
-                            <p id="totalVisitorCount">0</p>
-                        </div>
-                        <div class="card">
-                            <h3>Status Server</h3>
-                            <p style="color: #4ade80;">Online</p>
-                        </div>
+                        <div class="card"><h3>Total Pengunjung</h3><p id="totalVisitorCount">0</p></div>
+                        <div class="card"><h3>Status Server</h3><p style="color: #4ade80;">Online</p></div>
                     </div>
-
                     <div class="table-container">
                         <h3 style="margin-bottom: 15px; color: #a0b8a8;">10 Pengunjung Terakhir</h3>
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>IP Address / ID</th>
-                                    <th>Waktu Masuk</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>IP Address / ID</th><th>Waktu Masuk</th></tr></thead>
                             <tbody id="visitorTableBody"></tbody>
                         </table>
                     </div>
                 </div>
 
                 <div id="userPage" class="page-content">
-                    <div class="header-content">
-                        <h1>Data User Terdaftar</h1>
-                    </div>
-                    
+                    <div class="header-content"><h1>Data User Terdaftar</h1></div>
                     <div class="form-user" id="formTambahUser">
                         <input type="text" id="newUsername" placeholder="Username Baru">
                         <input type="email" id="newEmail" placeholder="Email Baru">
                         <button id="btnTambah" onclick="tambahUser()">Tambah User</button>
                     </div>
-
                     <div class="table-container">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Username</th>
-                                    <th>Email</th>
-                                    <th>Role</th>
-                                    <th id="kolomAksi" style="display:none;">Aksi</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Username</th><th>Email</th><th>Role</th><th id="kolomAksi" style="display:none;">Aksi</th></tr></thead>
                             <tbody id="userTableBody"></tbody>
                         </table>
                     </div>
                 </div>
 
                 <div id="gamePage" class="page-content">
-                    <div class="header-content">
-                        <h1>Main Game (Tic-Tac-Toe)</h1>
-                    </div>
+                    <div class="header-content"><h1>Main Game (Tic-Tac-Toe)</h1></div>
                     <div class="game-container">
                         <div class="game-modes">
                             <div class="mode-row">
@@ -449,35 +406,23 @@
                                 <button onclick="createRoom()">Buat Room Baru</button>
                             </div>
                         </div>
-
                         <div class="room-info" id="roomInfo"></div>
                         <div class="game-status" id="gameStatus">Giliran X</div>
-                        
                         <div class="game-grid" id="gameGrid">
-                            <div class="game-cell" onclick="playGame(0)"></div>
-                            <div class="game-cell" onclick="playGame(1)"></div>
-                            <div class="game-cell" onclick="playGame(2)"></div>
-                            <div class="game-cell" onclick="playGame(3)"></div>
-                            <div class="game-cell" onclick="playGame(4)"></div>
-                            <div class="game-cell" onclick="playGame(5)"></div>
-                            <div class="game-cell" onclick="playGame(6)"></div>
-                            <div class="game-cell" onclick="playGame(7)"></div>
-                            <div class="game-cell" onclick="playGame(8)"></div>
+                            <div class="game-cell" onclick="playGame(0)"></div><div class="game-cell" onclick="playGame(1)"></div><div class="game-cell" onclick="playGame(2)"></div>
+                            <div class="game-cell" onclick="playGame(3)"></div><div class="game-cell" onclick="playGame(4)"></div><div class="game-cell" onclick="playGame(5)"></div>
+                            <div class="game-cell" onclick="playGame(6)"></div><div class="game-cell" onclick="playGame(7)"></div><div class="game-cell" onclick="playGame(8)"></div>
                         </div>
                         <button class="btn-reset" onclick="resetGame()">Main Lagi</button>
                     </div>
                 </div>
 
-                <!-- HALAMAN MUSIK -->
                 <div id="musicPage" class="page-content">
-                    <div class="header-content">
-                        <h1>Musik Santai</h1>
-                    </div>
+                    <div class="header-content"><h1>Musik Santai</h1></div>
                     <div class="music-container">
                         <div class="radio-wrapper">
                             <h3>🎧 Radio Online</h3>
                             <audio controls>
-                                <!-- Streaming radio dari sumber publik -->
                                 <source src="https://stream.zeno.fm/0r0xa792kwzuv" type="audio/mpeg">
                                 Browser kamu tidak mendukung elemen audio.
                             </audio>
@@ -486,11 +431,8 @@
                     </div>
                 </div>
 
-                <!-- HALAMAN CHAT -->
                 <div id="chatPage" class="page-content">
-                    <div class="header-content">
-                        <h1>Ruang Obrolan</h1>
-                    </div>
+                    <div class="header-content"><h1>Ruang Obrolan</h1></div>
                     <div class="chat-container">
                         <div class="chat-messages" id="chatMessages"></div>
                         <div class="chat-input-area">
@@ -500,77 +442,48 @@
                     </div>
                 </div>
 
-                <!-- HALAMAN LEADERBOARD -->
                 <div id="leaderboardPage" class="page-content">
-                    <div class="header-content">
-                        <h1>Papan Peringkat (Top 10)</h1>
-                    </div>
+                    <div class="header-content"><h1>Papan Peringkat (Top 10)</h1></div>
                     <div class="table-container">
                         <table class="leaderboard-table">
-                            <thead>
-                                <tr>
-                                    <th>Peringkat</th>
-                                    <th>Username</th>
-                                    <th>Total Menang</th>
-                                </tr>
-                            </thead>
-                            <tbody id="leaderboardBody">
-                                <!-- Data bakal di-generate JS -->
-                            </tbody>
+                            <thead><tr><th>Peringkat</th><th>Username</th><th>Total Menang</th></tr></thead>
+                            <tbody id="leaderboardBody"></tbody>
                         </table>
                     </div>
                 </div>
 
                 <div id="settingsPage" class="page-content">
-                    <div class="header-content">
-                        <h1>Pengaturan Akun</h1>
-                    </div>
+                    <div class="header-content"><h1>Pengaturan Akun</h1></div>
                     <div class="form-setting">
-                        <label>Nama Lengkap</label>
-                        <input type="text" id="setNama" placeholder="Masukkan Nama">
-                        
-                        <label>Email</label>
-                        <input type="email" id="setEmail" placeholder="Masukkan Email">
-                        
-                        <label>Password Baru</label>
-                        <input type="password" id="setPass" placeholder="Kosongkan jika tidak diganti">
-                        
+                        <label>Nama Lengkap</label><input type="text" id="setNama" placeholder="Masukkan Nama">
+                        <label>Email</label><input type="email" id="setEmail" placeholder="Masukkan Email">
+                        <label>Password Baru</label><input type="password" id="setPass" placeholder="Kosongkan jika tidak diganti">
                         <button onclick="simpanPengaturan()">Simpan Perubahan</button>
                     </div>
                 </div>
-
             </div>
-
         </div>
     </div>
 
-    <!-- ================= JAVASCRIPT ================= -->
     <script>
         const socket = io();
         let onlineRoomCode = null;
         let myOnlinePlayer = 'X';
         let leaderboardInterval = null;
 
-        // --- FUNGSI MODAL CUSTOM ---
         function showAlert(title, message) {
             document.getElementById('alertTitle').innerText = title;
             document.getElementById('alertMessage').innerText = message;
             document.getElementById('customAlert').style.display = 'flex';
         }
-        function closeAlert() {
-            document.getElementById('customAlert').style.display = 'none';
-        }
+        function closeAlert() { document.getElementById('customAlert').style.display = 'none'; }
 
-        // --- SOCKET CHAT LOGIC ---
         socket.on('chatHistory', (history) => {
             const chatMessages = document.getElementById('chatMessages');
             chatMessages.innerHTML = '';
             history.forEach(msg => appendChatMessage(msg));
         });
-
-        socket.on('newMessage', (msg) => {
-            appendChatMessage(msg);
-        });
+        socket.on('newMessage', (msg) => { appendChatMessage(msg); });
 
         function appendChatMessage(msg) {
             const chatMessages = document.getElementById('chatMessages');
@@ -590,32 +503,20 @@
                 input.value = '';
             }
         }
+        function handleChatEnter(e) { if(e.key === "Enter") sendChat(); }
 
-        function handleChatEnter(e) {
-            if(e.key === "Enter") sendChat();
-        }
-
-        // --- SOCKET GAME LOGIC ---
         socket.on('roomCreated', (code) => {
-            onlineRoomCode = code;
-            myOnlinePlayer = 'X';
+            onlineRoomCode = code; myOnlinePlayer = 'X';
             document.getElementById('roomInfo').innerText = `Room Code: ${code} (Kamu: X)`;
             document.getElementById('gameStatus').innerText = "Nunggu lawan join...";
             resetBoardVisual();
         });
-
         socket.on('gameStarted', (game) => {
             document.getElementById('gameStatus').innerText = "Game Dimulai!";
             updateBoardFromServer(game);
         });
-
-        socket.on('boardUpdated', (game) => {
-            updateBoardFromServer(game);
-        });
-
-        socket.on('errorMsg', (msg) => {
-            showAlert("Error", msg);
-        });
+        socket.on('boardUpdated', (game) => { updateBoardFromServer(game); });
+        socket.on('errorMsg', (msg) => { showAlert("Error", msg); });
 
         let currentUser = null;
         let isLoginMode = true;
@@ -644,31 +545,24 @@
             e.preventDefault(); 
             var user = document.getElementById('username').value;
             var pass = document.getElementById('password').value;
-
             try {
                 const res = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ username: user, password: pass })
                 });
                 const data = await res.json();
-
                 if (res.ok) {
                     currentUser = data.user;
                     window.history.pushState({}, '', '/ongkypemula');
                     document.getElementById('loginBox').style.display = 'none';
                     document.getElementById('dashboardBox').style.display = 'block';
-                    loadProfile();
-                    fetchUsers(); 
-                    
+                    loadProfile(); fetchUsers(); 
                     if(currentUser.role === 'Admin') {
                         document.getElementById('menuDataUser').style.display = 'block';
                     } else {
                         document.getElementById('menuDataUser').style.display = 'none';
                     }
-                } else {
-                    showAlert("User Tidak Terdaftar", data.error);
-                }
+                } else { showAlert("User Tidak Terdaftar", data.error); }
             } catch(e) { showAlert("Error", "Gagal konek ke server."); }
         });
 
@@ -676,22 +570,16 @@
             var user = document.getElementById('regUser').value;
             var email = document.getElementById('regEmail').value;
             var pass = document.getElementById('regPass').value;
-
             if (user.trim() === "" || email.trim() === "" || pass.trim() === "") return showAlert("Error", "Isi semua data!");
-
             try {
                 const res = await fetch('/api/register', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({ username: user, email: email, password: pass })
                 });
                 const data = await res.json();
-
                 if (res.ok) {
                     showAlert("Sukses", "Akun berhasil dibuat! Silakan login.");
-                    toggleForm(); 
-                    document.getElementById('username').value = user;
-                    document.getElementById('password').value = pass;
+                    toggleForm(); document.getElementById('username').value = user; document.getElementById('password').value = pass;
                 } else { showAlert("Gagal", data.error); }
             } catch(e) { showAlert("Error", "Gagal konek ke server."); }
         }
@@ -724,13 +612,8 @@
             try {
                 const response = await fetch('/api/users');
                 const users = await response.json();
-                
                 const myData = users.find(u => u.username === currentUser.username);
-                if (myData) {
-                    currentUser.role = myData.role; 
-                    currentUser.adminUntil = myData.adminUntil;
-                }
-
+                if (myData) { currentUser.role = myData.role; currentUser.adminUntil = myData.adminUntil; }
                 if (currentUser.role === 'Admin') {
                     document.getElementById('menuDataUser').style.display = 'block';
                 } else {
@@ -740,16 +623,11 @@
                         showAlert("Info", "Waktu Admin sementara kamu telah habis.");
                     }
                 }
-
                 renderUserTable(users);
             } catch (error) { console.error(error); }
         }
 
-        setInterval(() => {
-            if (currentUser) {
-                fetchUsers();
-            }
-        }, 5000);
+        setInterval(() => { if (currentUser) fetchUsers(); }, 5000);
 
         function renderUserTable(users) {
             var tbody = document.getElementById('userTableBody');
@@ -767,19 +645,21 @@
                 if (isAdmin) {
                     if (isSuperAdmin) {
                         if (user.username !== currentUser.username) {
-                            aksi = `<a href="#" onclick="hapusUser(${index})" style="color:#ff6b6b; text-decoration:none;">Hapus</a>`;
+                            aksi = `<div class="admin-actions">
+                                        <a href="#" onclick="hapusUser(${index})" style="color:#ff6b6b; text-decoration:none;">Hapus</a>`;
                             
                             if (user.role !== 'Admin') {
-                                aksi += ` | <select id="durasi_${user.username}" style="background:transparent; color:#4ade80; border:1px solid #4ade80; border-radius:5px; padding:2px; font-size:12px;">
+                                aksi += `<select id="durasi_${user.username}" style="margin-top:4px;">
                                             <option value="5">5 Menit</option>
                                             <option value="60">1 Jam</option>
                                             <option value="1440">1 Hari</option>
                                             <option value="0">Permanen</option>
                                          </select>
-                                         <a href="#" onclick="jadikanAdmin('${user.username}')" style="color:#4ade80; text-decoration:none;">Jadikan Admin</a>`;
+                                         <a href="#" onclick="jadikanAdmin('${user.username}')" style="color:#4ade80; text-decoration:none; margin-top:4px;">Jadikan Admin</a>`;
                             } else {
-                                aksi += ` | <a href="#" onclick="hapusAdmin('${user.username}')" style="color:#fbbf24; text-decoration:none;">Turunkan</a>`;
+                                aksi += `<a href="#" onclick="hapusAdmin('${user.username}')" style="color:#fbbf24; text-decoration:none; margin-top:4px;">Turunkan</a>`;
                             }
+                            aksi += `</div>`;
                         }
                     } else {
                         aksi = '-'; 
@@ -789,11 +669,7 @@
                 let statusAdmin = user.role;
                 if(user.role === 'Admin' && user.adminUntil) {
                     let sisaMenit = Math.round((user.adminUntil - Date.now()) / 60000);
-                    if (sisaMenit > 0) {
-                        statusAdmin = `Admin (${sisaMenit}m)`;
-                    } else {
-                        statusAdmin = `User`;
-                    }
+                    statusAdmin = sisaMenit > 0 ? `Admin (${sisaMenit}m)` : `User`;
                 }
 
                 tbody.innerHTML += `
@@ -816,8 +692,7 @@
             btn.disabled = true; btn.innerText = "Loading...";
             try {
                 const res = await fetch('/api/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: newUser, email: newEmail })
                 });
                 const data = await res.json();
@@ -840,10 +715,8 @@
         async function jadikanAdmin(username) {
             if(!currentUser || currentUser.username !== 'ongky') return showAlert("Akses Ditolak", "Hanya Admin Utama yang bisa memberi akses!");
             const durasi = document.getElementById(`durasi_${username}`).value;
-
             await fetch(`/api/users/${username}/role`, {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                method: 'PUT', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ newRole: 'Admin', durationMinutes: parseInt(durasi) })
             });
             fetchUsers();
@@ -852,14 +725,12 @@
         async function hapusAdmin(username) {
             if(!currentUser || currentUser.username !== 'ongky') return showAlert("Akses Ditolak", "Hanya Admin Utama yang bisa menurunkan!");
             await fetch(`/api/users/${username}/role`, {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                method: 'PUT', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ newRole: 'User' })
             });
             fetchUsers();
         }
 
-        // --- LEADERBOARD LOGIC ---
         async function fetchLeaderboard() {
             try {
                 const response = await fetch('/api/scores');
@@ -871,17 +742,13 @@
         function renderLeaderboard(scores) {
             var tbody = document.getElementById('leaderboardBody');
             tbody.innerHTML = '';
-            
             let sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-            
             if (sorted.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#a0b8a8;">Belum ada yang menang.</td></tr>`;
                 return;
             }
-
             sorted.slice(0, 10).forEach(([username, score], index) => {
                 let rank = index + 1;
-                
                 tbody.innerHTML += `
                     <tr>
                         <td>#${rank}</td>
@@ -908,10 +775,8 @@
             document.getElementById('btnPvP').classList.remove('active-mode');
             document.getElementById('btnPvC').classList.remove('active-mode');
             document.getElementById('btnOnline').classList.remove('active-mode');
-            
             gameMode = mode;
             document.getElementById('roomInfo').innerText = "";
-            
             if(mode === 'pvp') {
                 document.getElementById('btnPvP').classList.add('active-mode');
                 document.getElementById('difficultyRow').style.display = 'none';
@@ -928,15 +793,12 @@
             resetGame();
         }
 
-        function createRoom() {
-            socket.emit('createRoom');
-        }
+        function createRoom() { socket.emit('createRoom'); }
 
         function joinRoom() {
             const code = document.getElementById('roomInput').value.toUpperCase();
             if(!code) return showAlert("Error", "Masukin kode room!");
-            onlineRoomCode = code; 
-            myOnlinePlayer = 'O';
+            onlineRoomCode = code; myOnlinePlayer = 'O';
             socket.emit('joinRoom', code);
             document.getElementById('roomInfo').innerText = `Room Code: ${code} (Kamu: O)`;
         }
@@ -945,9 +807,7 @@
             board = game.board;
             const cells = document.getElementsByClassName('game-cell');
             for(let i=0; i<9; i++) cells[i].innerText = board[i];
-            
             if(checkWin(myOnlinePlayer)) return;
-
             if(game.turn === myOnlinePlayer) {
                 document.getElementById('gameStatus').innerText = `Giliran Kamu (${myOnlinePlayer})`;
             } else {
@@ -957,19 +817,15 @@
 
         function playGame(index) {
             if (board[index] !== '' || !gameActive) return;
-
             if (gameMode === 'online') {
                 if(!onlineRoomCode) return showAlert("Error", "Buat atau join room dulu!");
                 socket.emit('makeMove', { roomCode: onlineRoomCode, index: index });
                 return;
             }
-
             makeMove(index, currentPlayer);
             if (checkWin(currentPlayer)) return;
-
             if (gameMode === 'pvc') {
-                currentPlayer = 'O';
-                isComputerTurn = true;
+                currentPlayer = 'O'; isComputerTurn = true;
                 document.getElementById('gameStatus').innerText = "Komputer mikir...";
                 setTimeout(() => { computerTurn(); }, 300);
             } else {
@@ -989,8 +845,7 @@
             let moveIndex = level === 'mudah' ? getRandomMove() : (level === 'sedang' ? (Math.random() > 0.5 ? getBestMove() : getRandomMove()) : getBestMove());
             makeMove(moveIndex, 'O');
             if (checkWin('O')) return;
-            currentPlayer = 'X';
-            isComputerTurn = false;
+            currentPlayer = 'X'; isComputerTurn = false;
             document.getElementById('gameStatus').innerText = `Giliran X`;
         }
 
@@ -1057,17 +912,14 @@
                 if (board[a] && board[a] === board[b] && board[a] === board[c]) {
                     document.getElementById('gameStatus').innerText = `Pemenangnya: ${board[a]}!`;
                     gameActive = false;
-                    
                     if(gameMode === 'pvc' && winnerSymbol === 'X' && currentUser) {
                         fetch('/api/scores/win', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
                             body: JSON.stringify({ username: currentUser.username })
                         }).then(() => fetchLeaderboard()); 
                     } else if (gameMode === 'online' && winnerSymbol === myOnlinePlayer && currentUser) {
                         fetch('/api/scores/win', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
                             body: JSON.stringify({ username: currentUser.username })
                         }).then(() => fetchLeaderboard()); 
                     }
@@ -1089,10 +941,7 @@
 
         function resetGame() {
             board = ['', '', '', '', '', '', '', '', ''];
-            currentPlayer = 'X';
-            gameActive = true;
-            isComputerTurn = false;
-            onlineRoomCode = null;
+            currentPlayer = 'X'; gameActive = true; isComputerTurn = false; onlineRoomCode = null;
             document.getElementById('roomInput').value = '';
             document.getElementById('roomInfo').innerText = "";
             document.getElementById('gameStatus').innerText = gameMode === 'pvp' ? "Giliran X" : (gameMode === 'pvc' ? "Giliran kamu (X)" : "Buat/Join Room");
@@ -1103,11 +952,9 @@
             var pages = document.getElementsByClassName('page-content');
             for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
             document.getElementById(pageId).classList.add('active');
-
             var menuItems = document.querySelectorAll('.sidebar ul li');
             for (var i = 0; i < menuItems.length; i++) menuItems[i].classList.remove('active');
             element.classList.add('active');
-
             if(pageId === 'leaderboardPage') {
                 fetchLeaderboard();
                 if(leaderboardInterval) clearInterval(leaderboardInterval);
@@ -1119,21 +966,16 @@
 
         async function simpanPengaturan() {
             if(!currentUser) return showAlert("Error", "Harus login dulu!");
-            
             var namaBaru = document.getElementById('setNama').value;
             var emailBaru = document.getElementById('setEmail').value;
             var passBaru = document.getElementById('setPass').value;
-            
             if (namaBaru.trim() !== "" && emailBaru.trim() !== "") {
                 try {
                     await fetch(`/api/users/${currentUser.username}`, {
-                        method: 'PUT',
-                        headers: {'Content-Type': 'application/json'},
+                        method: 'PUT', headers: {'Content-Type': 'application/json'},
                         body: JSON.stringify({ name: namaBaru, email: emailBaru, newPassword: passBaru })
                     });
-                    
-                    currentUser.name = namaBaru;
-                    currentUser.email = emailBaru;
+                    currentUser.name = namaBaru; currentUser.email = emailBaru;
                     if (passBaru.trim() !== "") {
                         document.getElementById('setPass').value = ''; 
                         showAlert("Sukses", "Nama, Email, dan Password berhasil diubah!");
