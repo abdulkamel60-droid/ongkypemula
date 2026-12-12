@@ -152,6 +152,7 @@
             background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 15px; padding: 20px; text-align: center;
             display: flex; flex-direction: column; align-items: center;
+            position: relative;
         }
         
         .game-modes { margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
@@ -170,6 +171,7 @@
             gap: 10px;
             margin: 20px auto;
             justify-content: center;
+            position: relative;
         }
         
         .game-cell {
@@ -186,6 +188,37 @@
             user-select: none;
         }
         .game-cell:hover { background: rgba(255,255,255,0.1); }
+        
+        /* GARIS KEMENANGAN */
+        .win-line {
+            position: absolute;
+            background-color: #4ade80;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #4ade80;
+            z-index: 10;
+            animation: drawLine 0.5s ease forwards;
+        }
+        @keyframes drawLine {
+            from { opacity: 0; transform: scale(0); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* NOTIF MENANG */
+        .win-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none; justify-content: center; align-items: center;
+            flex-direction: column; z-index: 20; border-radius: 15px;
+        }
+        .win-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+        .win-text { font-size: 40px; font-weight: 900; color: #4ade80; margin-bottom: 10px; text-shadow: 0 0 20px rgba(74,222,128,0.5); }
+        .win-sub { font-size: 18px; color: #fff; margin-bottom: 20px; }
+        .btn-play-again {
+            padding: 12px 30px; border-radius: 30px; border: none;
+            background: #4ade80; color: #112d1b; font-weight: 800; cursor: pointer;
+        }
+
         .game-status { font-size: 20px; margin-bottom: 10px; color: #4ade80; font-weight: bold; }
         .btn-reset {
             padding: 10px 20px; border-radius: 20px; border: none; 
@@ -268,7 +301,6 @@
         .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; color: #333; }
         .modal-desc { font-size: 14px; color: #666; margin-bottom: 25px; }
 
-        /* --- TAMBAHAN STYLE BUAT TOMBOL ADMIN --- */
         .admin-actions { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
         .admin-actions select { 
             background: #112d1b; color: #4ade80; border: 1px solid #4ade80; 
@@ -288,6 +320,7 @@
             .header-content h1 { font-size: 20px; }
             .game-grid { grid-template-columns: repeat(3, 70px); grid-template-rows: repeat(3, 70px); }
             .game-cell { font-size: 32px; }
+            .win-text { font-size: 32px; }
         }
     </style>
     <script src="/socket.io/socket.io.js"></script>
@@ -425,11 +458,20 @@
                         </div>
                         <div class="room-info" id="roomInfo"></div>
                         <div class="game-status" id="gameStatus">Giliran X</div>
-                        <div class="game-grid" id="gameGrid">
-                            <div class="game-cell" onclick="playGame(0)"></div><div class="game-cell" onclick="playGame(1)"></div><div class="game-cell" onclick="playGame(2)"></div>
-                            <div class="game-cell" onclick="playGame(3)"></div><div class="game-cell" onclick="playGame(4)"></div><div class="game-cell" onclick="playGame(5)"></div>
-                            <div class="game-cell" onclick="playGame(6)"></div><div class="game-cell" onclick="playGame(7)"></div><div class="game-cell" onclick="playGame(8)"></div>
+                        
+                        <div style="position: relative;">
+                            <div class="game-grid" id="gameGrid">
+                                <div class="game-cell" onclick="playGame(0)"></div><div class="game-cell" onclick="playGame(1)"></div><div class="game-cell" onclick="playGame(2)"></div>
+                                <div class="game-cell" onclick="playGame(3)"></div><div class="game-cell" onclick="playGame(4)"></div><div class="game-cell" onclick="playGame(5)"></div>
+                                <div class="game-cell" onclick="playGame(6)"></div><div class="game-cell" onclick="playGame(7)"></div><div class="game-cell" onclick="playGame(8)"></div>
+                            </div>
+                            <div class="win-overlay" id="winOverlay">
+                                <div class="win-text" id="winText">MENANG!</div>
+                                <div class="win-sub" id="winSub">X Menang!</div>
+                                <button class="btn-play-again" onclick="resetGame()">Main Lagi</button>
+                            </div>
                         </div>
+
                         <button class="btn-reset" onclick="resetGame()">Main Lagi</button>
                     </div>
                 </div>
@@ -526,21 +568,13 @@
                 localStorage.setItem('theme', 'dark');
             }
         }
-
-        // Load tema pas pertama buka
         if (localStorage.getItem('theme') === 'light') {
             document.body.classList.add('light-mode');
+            document.getElementById('setTheme').value = 'light';
         }
 
         function changeLang(lang) {
             localStorage.setItem('lang', lang);
-            // Logika translasi sederhana (bisa dikembangin nanti)
-            if (lang === 'en') {
-                document.querySelector('.sidebar ul li.active').innerText = "Dashboard";
-                // (Bisa tambahin translasi lain di sini)
-            } else {
-                document.querySelector('.sidebar ul li.active').innerText = "Dashboard";
-            }
         }
 
         // --- SOCKET CHAT LOGIC ---
@@ -988,6 +1022,12 @@
                 if (board[a] && board[a] === board[b] && board[a] === board[c]) {
                     document.getElementById('gameStatus').innerText = `Pemenangnya: ${board[a]}!`;
                     gameActive = false;
+                    
+                    // Tampilkan Notif Menang
+                    const overlay = document.getElementById('winOverlay');
+                    document.getElementById('winSub').innerText = `${board[a]} Menang!`;
+                    overlay.classList.add('active');
+
                     if(gameMode === 'pvc' && winnerSymbol === 'X' && currentUser) {
                         fetch('/api/scores/win', {
                             method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -1013,6 +1053,7 @@
         function resetBoardVisual() {
             const cells = document.getElementsByClassName('game-cell');
             for (let i = 0; i < cells.length; i++) cells[i].innerText = '';
+            document.getElementById('winOverlay').classList.remove('active');
         }
 
         function resetGame() {
