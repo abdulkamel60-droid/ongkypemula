@@ -219,24 +219,20 @@
             cursor: pointer;
         }
 
-        /* --- STYLE MUSIK AUVALYS --- */
+        /* --- STYLE MUSIK YOUTUBE --- */
         .music-container {
             background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 15px; padding: 30px; text-align: center;
+            border-radius: 15px; padding: 20px; text-align: center;
             display: flex; flex-direction: column; align-items: center;
         }
-        .music-container h2 { margin-bottom: 10px; color: #fff; }
-        .music-container p { color: #a0b8a8; margin-bottom: 20px; max-width: 500px; }
-        .btn-download-music {
-            display: inline-block;
-            background-color: #2e5a3d; color: #fff;
-            padding: 15px 30px; border-radius: 30px;
-            text-decoration: none; font-weight: 700; font-size: 16px;
-            transition: 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        .video-wrapper {
+            width: 100%; max-width: 600px;
+            aspect-ratio: 16 / 9;
+            border-radius: 15px; overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
-        .btn-download-music:hover {
-            background-color: #4ade80; color: #112d1b;
-            transform: translateY(-2px);
+        .video-wrapper iframe {
+            width: 100%; height: 100%; border: none;
         }
 
         /* --- STYLE MODAL ALERT CUSTOM --- */
@@ -475,9 +471,11 @@
                         <h1>Musik Santai</h1>
                     </div>
                     <div class="music-container">
-                        <h2>Auvalys</h2>
-                        <p>Aplikasi musik gratis untuk Android. Lirik yang tersinkron, chord gitar, Dynamic Island, poster dan video lirik untuk story, sampai impor playlist dari Spotify.</p>
-                        <a href="https://auvalys.id" target="_blank" class="btn-download-music">Kunjungi & Unduh Auvalys</a>
+                        <p style="margin-bottom: 20px; color: #a0b8a8;">Dengerin musik buat nemenin ngoding atau main game.</p>
+                        <div class="video-wrapper">
+                            <!-- Ganti URL di bawah ini dengan ID video YouTube kesukaanmu -->
+                            <iframe src="https://www.youtube.com/embed/5qap5aO4i9A?autoplay=0&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
                     </div>
                 </div>
 
