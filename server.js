@@ -15,8 +15,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json()); 
 app.use(express.static(path.join(__dirname, 'public')));
 
-const usersPath = path.join(__dirname, 'users.json');
-const scoresPath = path.join(__dirname, 'scores.json');
+// PAKSA PAKE /tmp BIAR VERCEL GAK CRASH
+const usersPath = '/tmp/users.json';
+const scoresPath = '/tmp/scores.json';
 
 let visitors = []; 
 let totalVisits = 0;
@@ -128,6 +129,7 @@ app.delete('/api/users/:index', (req, res) => {
     } else { res.status(404).json({ error: "User tidak ditemukan" }); }
 });
 
+// --- API SCORES ---
 app.get('/api/scores', (req, res) => { res.json(loadScores()); });
 
 app.post('/api/scores/win', (req, res) => {
@@ -150,6 +152,7 @@ app.put('/api/scores/:username', (req, res) => {
     } else { res.status(404).json({ error: "Skor user tidak ditemukan" }); }
 });
 
+// --- API VISITOR ---
 app.post('/api/visit', (req, res) => {
     let ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
     if (ip.startsWith('::ffff:')) ip = ip.substring(7);
@@ -163,14 +166,17 @@ app.post('/api/visit', (req, res) => {
     res.json({ total: totalVisits, visitors: visitors });
 });
 
+// --- SOCKET.IO GAME & CHAT ---
 io.on('connection', (socket) => {
     socket.emit('chatHistory', chatHistory);
+
     socket.on('sendMessage', (data) => {
         const cleanMessage = sanitizeString(data.message);
         chatHistory.push({ username: data.username, message: cleanMessage });
         if(chatHistory.length > 50) chatHistory.shift(); 
         io.emit('newMessage', { username: data.username, message: cleanMessage });
     });
+
     socket.on('createRoom', () => {
         const roomCode = Math.random().toString(36).substring(2, 6).toUpperCase();
         activeGames[roomCode] = { board: ['', '', '', '', '', '', '', '', ''], playerX: socket.id, playerO: null, turn: 'X', status: 'waiting' };
